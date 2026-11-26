@@ -4,7 +4,7 @@ import type { Shop } from "@prisma/client";
 import { decryptOptional } from "./crypto.server";
 
 export const APP_NAME = "mulla-shopify";
-export const APP_VERSION = "0.1.0"; // x-release-please-version
+export const APP_VERSION = "0.2.0"; // x-release-please-version
 
 export type Mode = "test" | "live";
 

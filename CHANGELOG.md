@@ -17,6 +17,15 @@
 - The app no longer reads the order status page URL, which Shopify treats as protected customer data (level 2). Level 1 access is enough.
 - Customer pages are always sent with status 200, so the app proxy shows the app's message instead of Shopify's generic error page.
 
+## [0.2.0](https://github.com/kaykorw/mulla-shopify-plugin/compare/v0.1.0...v0.2.0) (2026-11-26)
+
+
+### Features
+
+* Enhance Mulla payment integration with new features and improvements ([7f51f1a](https://github.com/kaykorw/mulla-shopify-plugin/commit/7f51f1a9c72edf13c0bd8189a6882f15a0c862e5))
+* Refactor Mulla Payment setup and improve configuration checks ([6d19ec2](https://github.com/kaykorw/mulla-shopify-plugin/commit/6d19ec20298feaf2a18035fb67a06069d48c7b8b))
+* **tests:** add comprehensive test suite for payments, shops, and webhook handling ([997e1d8](https://github.com/kaykorw/mulla-shopify-plugin/commit/997e1d890836a6eac959478b933aad439165f742))
+
 ## 0.1.0 (2026-11-25)
 
 First version (Phase 1: no Payments Partner approval needed).
