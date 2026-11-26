@@ -1,0 +1,7 @@
+{
+  "heading": "Payer par Mobile Money",
+  "body": "Votre commande est passée. Payez {{amount}} avec MTN Mobile Money ou Airtel Money pour la finaliser.",
+  "body_order_status": "Cette commande attend son paiement. Payez {{amount}} avec MTN Mobile Money ou Airtel Money.",
+  "button": "Payer {{amount}}",
+  "hint": "Vous saisirez votre numéro de téléphone puis confirmerez le paiement sur votre téléphone."
+}

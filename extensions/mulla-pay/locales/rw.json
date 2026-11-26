@@ -1,0 +1,7 @@
+{
+  "heading": "Ishyura na Mobile Money",
+  "body": "Komande yawe yakiriwe. Ishyura {{amount}} ukoresheje MTN Mobile Money cyangwa Airtel Money kugira ngo uyirangize.",
+  "body_order_status": "Iyi komande itegereje kwishyurwa. Ishyura {{amount}} ukoresheje MTN Mobile Money cyangwa Airtel Money.",
+  "button": "Ishyura {{amount}}",
+  "hint": "Uzinjiza nimero ya telefoni yawe hanyuma wemeze kwishyura kuri telefoni yawe."
+}

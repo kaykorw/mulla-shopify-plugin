@@ -1,0 +1,71 @@
+# Deploying Mulla for Shopify
+
+The app is one Node.js server, the React Router build, plus a database. Shopify hosts the extension and the app config when you run `npm run deploy`.
+
+## 1. Database
+
+- **SQLite** (the default in `prisma/schema.prisma`) is fine for a single instance with a persistent disk, for example a Fly.io volume or a Render disk. Set `DATABASE_URL="file:/data/mulla.sqlite"`.
+- **Postgres** is recommended for production and needed if you run several instances.
+  1. Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`.
+  2. Delete `prisma/migrations`.
+  3. Run `npx prisma migrate dev --name init` against an empty Postgres database.
+  4. Commit the new migrations, and set `DATABASE_URL` to the Postgres URL.
+
+`npm run setup` (run by `docker-start`) applies migrations on boot.
+
+## 2. Environment variables
+
+| Variable | Notes |
+| --- | --- |
+| `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET` | From the Partner dashboard (Apps → your app → Client credentials). |
+| `SHOPIFY_APP_URL` | Public HTTPS URL of the server, the same as `application_url` in `shopify.app.toml`. |
+| `SCOPES` | `read_orders,write_orders,write_app_proxy` |
+| `DATABASE_URL` | See above. |
+| `APP_ENCRYPTION_KEY` | 32 random bytes as hex. **Back it up.** If you lose or change it, every merchant must re-enter their keys. |
+| `CRON_SECRET` | At least 16 random characters. |
+| `NODE_ENV` | `production` |
+
+## 3. Server
+
+The `Dockerfile` from the template works as is: `npm ci --omit=dev`, `npm run build`, then `npm run docker-start`. Expose port 3000.
+
+Until `@mulla/nodejs` is published to npm, the build needs the SDK next to the app. Do one of the following:
+
+- replace `"@mulla/nodejs": "file:../mulla-node"` with the published version once it is out; or
+- build from the parent folder with a Dockerfile that copies both `mulla-node/` and `mulla-shopify/`.
+
+## 4. Fallback poller (cron)
+
+Webhooks normally mark orders paid within seconds. The poller catches anything missed, such as an endpoint that was down or a key whose webhook points elsewhere. Call it every minute:
+
+```bash
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/cron/poll
+```
+
+Options:
+
+- Fly.io: a scheduled machine
+- Render: a Cron Job
+- GitHub Actions: `schedule` (every 5 minutes at best)
+- cron-job.org
+- any server's crontab
+
+It returns `{checked, updated, synced, errors}`. Each call handles at most 50 due payments.
+
+## 5. Shopify config and extension
+
+```bash
+shopify app config link        # once, per environment
+shopify app deploy             # pushes shopify.app.toml (scopes, webhooks, app proxy) and the extension
+```
+
+After the first deploy, open the app on a store and check:
+
+1. **Settings → Save key** registers the webhook.
+2. **Send test webhook** reports success.
+3. `https://<store>/apps/mulla/pay/1` shows the "Order not found" page. That proves the app proxy reaches your server.
+
+## 6. Monitoring
+
+- Errors are logged with the `[mulla]` prefix. Mulla keys never appear in logs: the SDK redacts them.
+- In the database, `MullaPayment.syncError` shows orders the app couldn't update in Shopify. The admin's **Payments** page shows these rows as "order not updated". The poller retries them with backoff, up to 20 times.

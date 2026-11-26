@@ -1,0 +1,21 @@
+api_version = "2026-10"
+
+[[extensions]]
+type = "ui_extension"
+name = "Mulla Mobile Money"
+handle = "mulla-pay"
+uid = "3a01d980-f887-be42-9f72-579637d794708b8aa970"
+
+  # Thank-you page, right after the order is placed.
+  [[extensions.targeting]]
+  target = "purchase.thank-you.block.render"
+  module = "./src/ThankYou.tsx"
+
+  # Order status page in customer accounts (also where the confirmation email's order link lands).
+  [[extensions.targeting]]
+  target = "customer-account.order-status.block.render"
+  module = "./src/OrderStatus.tsx"
+
+  # Lets the order status block ask the Customer Account API whether the order still needs paying.
+  [extensions.capabilities]
+  api_access = true

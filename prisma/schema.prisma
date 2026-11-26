@@ -1,0 +1,90 @@
+// Prisma schema for Mulla for Shopify.
+// SQLite works for development and small single-instance deployments. For production on
+// several instances, switch `provider` to "postgresql" and point DATABASE_URL at Postgres
+// (then run `prisma migrate dev` once to regenerate the migrations for that provider).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Shopify sessions (managed by @shopify/shopify-app-session-storage-prisma).
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// One row per installed shop. Secrets are AES-256-GCM encrypted (app/lib/crypto.server.ts).
+model Shop {
+  id                String   @id @default(cuid())
+  domain            String   @unique
+  // "test" or "live": which key new payments use.
+  mode              String   @default("test")
+  testKeyEnc        String?
+  liveKeyEnc        String?
+  testWebhookSecret String?
+  liveWebhookSecret String?
+  // Name of the manual payment method the merchant created in Shopify (Settings → Payments).
+  gatewayName       String   @default("Mobile Money (MTN / Airtel)")
+  installedAt       DateTime @default(now())
+  uninstalledAt     DateTime?
+  updatedAt         DateTime @updatedAt
+
+  payments MullaPayment[]
+}
+
+// One row per Mulla checkout session started for an order.
+model MullaPayment {
+  id           String    @id @default(cuid())
+  shopId       String
+  shop         Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  orderId      String    // numeric Shopify order id
+  orderName    String
+  mode         String    // "test" or "live", the key that created it
+  attempt      Int
+  sessionId    String
+  chargeId     String
+  checkoutUrl  String
+  amount       Int       // whole RWF
+  currency     String    @default("RWF")
+  // PENDING, SUCCESSFUL, FAILED, EXPIRED or CANCELLED (order cancelled in Shopify)
+  status       String    @default("PENDING")
+  reference    String?
+  provider     String?
+  payer        String?   // masked phone number, e.g. 078****456
+  failure      String?
+  // True once the Shopify order was updated (marked paid, tagged, noted) for the final status.
+  orderSynced  Boolean   @default(false)
+  syncError    String?
+  pollCount    Int       @default(0)
+  nextPollAt   DateTime?
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+  settledAt    DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([shopId, chargeId])
+  @@unique([shopId, orderId, attempt])
+  @@index([shopId, orderId])
+  @@index([status, nextPollAt])
+  @@index([orderSynced, status])
+}
