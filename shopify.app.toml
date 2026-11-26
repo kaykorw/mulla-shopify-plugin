@@ -15,6 +15,16 @@ url = "/proxy"
 prefix = "apps"
 subpath = "mulla"
 
+# Required from 2026-12-01 for apps with an app proxy.
+[network_access]
+# The proxy page (app/lib/customer-page.server.ts) loads nothing from other
+# servers: its CSS and script are inline. An empty list is a valid declaration.
+allowed_sources = []
+# Hosts the proxy page sends customers to (Mulla's hosted checkout, the host of
+# the backend's CHECKOUT_BASE_URL), so Shopify skips the "leaving the store"
+# interstitial. Add any new checkout host here before deploying.
+allowed_navigation_hosts = [ "mula-web.kayko.dev" ]
+
 [webhooks]
 # Keep in step with ApiVersion in app/shopify.server.ts.
 api_version = "2026-10"
@@ -47,5 +57,4 @@ api_version = "2026-10"
 redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true

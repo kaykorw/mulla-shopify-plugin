@@ -8,29 +8,22 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mulla-shopify
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: mulla-shopify
-      # Until @mulla/nodejs is on npm, the app depends on it as a sibling folder (file:../mulla-node).
-      - uses: actions/checkout@v4
-        with:
-          repository: kaykorw/mulla-node-sdk
-          path: mulla-node
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: mulla-shopify/package-lock.json
-      - name: Build the Mulla Node SDK
-        working-directory: mulla-node
-        run: npm ci && npm run build
+      # @mulla/nodejs comes from vendor/ (see scripts/vendor-sdk.mjs): no other repo needed.
       - run: npm ci
       - run: npx prisma generate
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mulla-shopify .

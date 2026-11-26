@@ -8,7 +8,7 @@
 
 A public Shopify app that lets stores in Rwanda take **MTN Mobile Money** and **Airtel Money** payments through [Mulla](https://mulla.app).
 
-It is built on Shopify's React Router app template (Polaris, Prisma, Shopify CLI) and the official [`@mulla/nodejs`](../mulla-node) SDK.
+It is built on Shopify's React Router app template (Polaris, Prisma, Shopify CLI) and the official `@mulla/nodejs` SDK (a packed copy is in `vendor/`; see [About the Mulla SDK dependency](#about-the-mulla-sdk-dependency)).
 
 ## How it works
 
@@ -52,10 +52,19 @@ Phase 2, a native checkout option through a Shopify Payments App, starts once Mu
 - A [Shopify Partner](https://partners.shopify.com) account and a development store
 - [Shopify CLI](https://shopify.dev/docs/apps/tools/cli) 3.x
 - A Mulla account with test (`sk_test_…`) and live (`sk_live_…`) secret keys
-- The `@mulla/nodejs` SDK checked out next to this folder as `../mulla-node`, until it is published to npm:
-  ```bash
-  (cd ../mulla-node && npm ci && npm run build)
-  ```
+
+### About the Mulla SDK dependency
+
+The app uses features of `@mulla/nodejs` that aren't on npm yet: the `{ api_key, app_info }` client options, which are on the SDK's `dev` branch, while npm has 0.1.2. A packed copy is committed in `vendor/`, so `npm install` works anywhere (CI, Docker, a fresh clone) without the SDK repo next to it.
+
+To update it after changing the SDK (needs `../mulla-node` with no uncommitted changes):
+
+```bash
+npm run sdk:vendor        # builds the SDK, packs vendor/mulla-nodejs-<commit>.tgz, updates package.json
+npm install
+```
+
+Once a release with these features is on npm, switch to `"@mulla/nodejs": "^<version>"` and delete `vendor/`.
 
 ## Run it locally
 
@@ -85,6 +94,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-tunnel>/api/c
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
 | `npm run deploy` | `shopify app deploy`: pushes the app config and extension to Shopify |
+| `npm run sdk:vendor` | Repacks the Mulla SDK from `../mulla-node` into `vendor/` |
 
 ## License
 

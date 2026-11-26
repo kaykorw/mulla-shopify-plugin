@@ -19,7 +19,8 @@
     "vite": "vite",
     "typecheck": "react-router typegen && tsc --noEmit && tsc -p extensions/mulla-pay/tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sdk:vendor": "node scripts/vendor-sdk.mjs"
   },
   "type": "module",
   "engines": {
@@ -40,7 +41,7 @@
     "react-dom": "^18.3.1",
     "react-router": "7.18.2",
     "vite-tsconfig-paths": "^6.0.4",
-    "@mulla/nodejs": "file:../mulla-node"
+    "@mulla/nodejs": "file:vendor/mulla-nodejs-7fdb194.tgz"
   },
   "devDependencies": {
     "@shopify/api-codegen-preset": "^2.0.0",

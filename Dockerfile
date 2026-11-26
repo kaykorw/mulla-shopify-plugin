@@ -1,18 +1,28 @@
-FROM node:22-alpine
+# Build stage: needs dev dependencies (vite, typescript) to build.
+FROM node:22-alpine AS build
 RUN apk add --no-cache openssl
-
-EXPOSE 3000
-
 WORKDIR /app
 
-ENV NODE_ENV=production
-
-COPY package.json package-lock.json* ./
-
-RUN npm ci --omit=dev && npm cache clean --force
+# Everything npm ci needs: manifests, the workspace manifest and the vendored SDK.
+COPY package.json package-lock.json ./
+COPY extensions/mulla-pay/package.json extensions/mulla-pay/package.json
+COPY vendor ./vendor
+RUN npm ci
 
 COPY . .
+RUN npx prisma generate && npm run build && npm prune --omit=dev
 
-RUN npm run build
+# Runtime stage: production dependencies and the build only.
+FROM node:22-alpine
+RUN apk add --no-cache openssl
+WORKDIR /app
+ENV NODE_ENV=production
 
+COPY --from=build /app/package.json /app/package-lock.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/build ./build
+COPY --from=build /app/prisma ./prisma
+
+EXPOSE 3000
+# Applies migrations (prisma migrate deploy), then starts the server.
 CMD ["npm", "run", "docker-start"]

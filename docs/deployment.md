@@ -27,12 +27,12 @@ The app is one Node.js server, the React Router build, plus a database. Shopify 
 
 ## 3. Server
 
-The `Dockerfile` from the template works as is: `npm ci --omit=dev`, `npm run build`, then `npm run docker-start`. Expose port 3000.
+Build from this folder with `docker build -t mulla-shopify .` and expose port 3000.
 
-Until `@mulla/nodejs` is published to npm, the build needs the SDK next to the app. Do one of the following:
-
-- replace `"@mulla/nodejs": "file:../mulla-node"` with the published version once it is out; or
-- build from the parent folder with a Dockerfile that copies both `mulla-node/` and `mulla-shopify/`.
+- The build stage installs all dependencies, generates the Prisma client, builds, then prunes dev dependencies.
+- The runtime image holds only `node_modules`, `build/` and `prisma/`. On start it runs `prisma migrate deploy` and then the server.
+- `@mulla/nodejs` installs from the committed `vendor/` tarball, so nothing outside this folder is needed.
+- `.dockerignore` keeps `.env` and local SQLite files out of the image. Pass configuration as environment variables at runtime.
 
 ## 4. Fallback poller (cron)
 
@@ -58,6 +58,8 @@ It returns `{checked, updated, synced, errors}`. Each call handles at most 50 du
 shopify app config link        # once, per environment
 shopify app deploy             # pushes shopify.app.toml (scopes, webhooks, app proxy) and the extension
 ```
+
+`[network_access]` in `shopify.app.toml` lists Mulla's hosted checkout (`mula-web.kayko.dev`) in `allowed_navigation_hosts`, so Shopify doesn't show a "you're leaving the store" page before it. If Mulla moves its checkout to another host (the backend's `CHECKOUT_BASE_URL`), add that host and deploy again. `allowed_sources = []` stays empty, because the pay page loads nothing from other servers. Shopify requires the `[network_access]` declaration from December 1, 2026, for apps with an app proxy.
 
 After the first deploy, open the app on a store and check:
 
