@@ -2,6 +2,7 @@ import { AuthenticationError, NotFoundError, PermissionError, type WebhookEndpoi
 import type { PrismaClient, Shop } from "@prisma/client";
 
 import { encrypt } from "./crypto.server";
+import { REQUIRED_KEY_SCOPES } from "./constants";
 import { apiKeyFor, keyMatchesMode, maskKey, webhookSecretFor, type Mode, type MullaClientFactory } from "./mulla.server";
 import { DEFAULT_GATEWAY_NAME } from "./payments.server";
 
@@ -59,11 +60,9 @@ export function settingsView(shop: Shop): ShopSettingsView {
 
 export class SettingsError extends Error {}
 
-/** Scopes the app's key needs, as named in the Mulla dashboard. */
-export const REQUIRED_KEY_SCOPES = ["CHARGES", "WEBHOOKS"] as const;
-
 export const KEY_SCOPE_MESSAGE =
-  "This key can't take payments: it's missing the CHARGES scope. In the Mulla dashboard, create a key with the CHARGES and WEBHOOKS scopes, with no IP restriction, and paste it here.";
+  "This key can't take payments: it's missing the CHARGES scope. In the Mulla dashboard, create a key with the " +
+  `${REQUIRED_KEY_SCOPES.join(" and ")} scopes, with no IP restriction, and paste it here.`;
 
 /** Checks a key against Mulla (one cheap read) and stores it encrypted. */
 export async function saveApiKey(deps: ShopDeps, shop: Shop, mode: Mode, apiKey: string): Promise<Shop> {
@@ -117,7 +116,7 @@ export type RegisterResult =
  * Without `replace`, an endpoint used by another integration is left alone.
  */
 export const WEBHOOK_SCOPE_MESSAGE =
-  "This key can't manage webhooks. In the Mulla dashboard, give the key the WEBHOOKS scope (Developers → API keys), " +
+  "This key can't manage webhooks. In the Mulla dashboard, give the key the WEBHOOKS scope, " +
   "then click Register webhook. Until then, payments are still confirmed by checking Mulla every minute.";
 
 export async function registerWebhook(

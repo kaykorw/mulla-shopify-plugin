@@ -2,17 +2,18 @@
 
 ## Listing
 
-**App name:** Mulla Mobile Money
+**App name:** Mulla Payment
 
-**Tagline (max 62 characters):** Accept MTN Mobile Money and Airtel Money payments in Rwanda
+**Tagline (max 62 characters):** Take MTN Mobile Money and Airtel Money payments in Rwanda
 
 **Introduction:**
-Let customers in Rwanda pay with the wallet they already use. Mulla adds a Pay with Mobile Money button right after checkout, and your orders are marked paid automatically.
+Let customers in Rwanda pay with the wallet they already use. Mulla adds a Pay with Mulla button right after checkout, and your orders are marked paid automatically.
 
 **Details:**
 - Customers pay with MTN Mobile Money or Airtel Money right after placing an order, from the Thank-you page or their order page.
 - They enter their number and approve the payment on their phone. There is no card and no account to create.
 - Orders are marked paid automatically and tagged, with the Mulla reference in the order note.
+- A setup checklist checks each step for you, with one-click links to the right Shopify settings.
 - Try everything in test mode before going live.
 - Works with your existing Mulla account; payouts and reporting stay in the Mulla dashboard.
 
@@ -25,7 +26,7 @@ Let customers in Rwanda pay with the wallet they already use. Mulla adds a Pay w
 - The store currency must be RWF.
 
 **Screenshots to capture:**
-1. Thank-you page with the Pay block.
+1. Thank-you page with the Pay with Mulla button.
 2. Mulla hosted payment page on mobile.
 3. Order in admin showing Paid, the tags and the note.
 4. The app's onboarding checklist.
@@ -47,9 +48,9 @@ The app requests **order data** (level 1) only. It reads no customer fields: no 
 
 ## Privacy policy (draft for Kayko to publish)
 
-> **Mulla Mobile Money for Shopify: Privacy Policy**
+> **Mulla Payment for Shopify: Privacy Policy**
 >
-> Mulla Mobile Money ("the App") is provided by Kayko. When a merchant installs the App, we access the Shopify order information needed to collect Mobile Money payments: order number, amount due, currency, payment status and payment method. We do not access customer names, email addresses, phone numbers or addresses through Shopify.
+> Mulla Payment ("the App") is provided by Kayko. When a merchant installs the App, we access the Shopify order information needed to collect Mulla payments: order number, amount due, currency, payment status and payment method. We do not access customer names, email addresses, phone numbers or addresses through Shopify.
 >
 > When a customer pays, they enter their phone number on Mulla's payment page. That payment is handled by Mulla under Mulla's privacy policy. The App stores a masked version of the number (for example 078****456), the Mulla payment reference and the payment status, so the merchant can match payments to orders.
 >

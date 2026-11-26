@@ -5,6 +5,7 @@ import { useAppBridge } from "@shopify/app-bridge-react";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { MullaError } from "@mulla/nodejs";
 
+import { REQUIRED_KEY_SCOPES } from "../lib/constants";
 import { isMode, type Mode } from "../lib/mulla.server";
 import { appUrl, services } from "../lib/services.server";
 import {
@@ -132,7 +133,7 @@ function KeySection({ mode, masked, webhook, busy }: { mode: Mode; masked: strin
               label={`${label} secret key`}
               name="apiKey"
               placeholder={mode === "live" ? "sk_live_…" : "sk_test_…"}
-              details="Mulla dashboard → Developers → API keys. Stored encrypted; never shown again."
+              details={`Needs the ${REQUIRED_KEY_SCOPES.join(" and ")} scopes.`}
               autocomplete="off"
             />
             <s-button type="submit" variant="primary" loading={busy}>
@@ -205,7 +206,7 @@ export default function Settings() {
           <s-paragraph>
             {settings.mode === "live"
               ? "Live: customers pay real money."
-              : "Test: payments use Mulla's sandbox. Orders are marked paid and tagged mulla-test, but no money moves."}
+              : "Sandbox: payments use Mulla's sandbox. Orders are marked paid and tagged mulla-test, but no money moves."}
           </s-paragraph>
           <Form method="post">
             <input type="hidden" name="intent" value="set_mode" />
@@ -224,11 +225,14 @@ export default function Settings() {
         <Form method="post">
           <input type="hidden" name="intent" value="save_gateway" />
           <s-stack direction="block" gap="base">
+            <s-paragraph>
+              Any manual payment method with &quot;Mulla&quot; in its name works automatically. Change this only if your
+              method&apos;s name doesn&apos;t contain &quot;Mulla&quot;.
+            </s-paragraph>
             <s-text-field
-              label="Manual payment method name"
+              label="Custom payment method name"
               name="gatewayName"
               defaultValue={settings.gatewayName}
-              details="Must match, letter for letter, the manual payment method you created in Settings → Payments."
             />
             <s-button type="submit">Save</s-button>
           </s-stack>

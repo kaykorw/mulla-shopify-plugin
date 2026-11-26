@@ -24,5 +24,8 @@ COPY --from=build /app/build ./build
 COPY --from=build /app/prisma ./prisma
 
 EXPOSE 3000
+# Server up and database reachable (see app/routes/healthz.tsx). busybox wget ships with alpine.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/healthz > /dev/null || exit 1
 # Applies migrations (prisma migrate deploy), then starts the server.
 CMD ["npm", "run", "docker-start"]

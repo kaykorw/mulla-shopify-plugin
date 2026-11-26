@@ -172,3 +172,27 @@ export async function appendOrderNote(admin: AdminGraphql, order: ShopifyOrder, 
   });
   assertNoUserErrors("orderUpdate", data.orderUpdate.userErrors);
 }
+
+const SETUP_QUERY = `#graphql
+  query MullaSetupFacts {
+    shop { currencyCode }
+    orders(first: 25, sortKey: CREATED_AT, reverse: true) { nodes { paymentGatewayNames } }
+  }`;
+
+/** What the setup checklist reads from Shopify: the store currency and recent orders' payment methods. */
+export interface SetupFacts {
+  currencyCode: string;
+  recentGatewayNames: string[];
+}
+
+export async function fetchSetupFacts(admin: AdminGraphql): Promise<SetupFacts> {
+  const data = await run<{
+    shop: { currencyCode: string };
+    orders: { nodes: { paymentGatewayNames: string[] | null }[] };
+  }>(admin, SETUP_QUERY, {});
+
+  return {
+    currencyCode: data.shop.currencyCode,
+    recentGatewayNames: data.orders.nodes.flatMap((o) => o.paymentGatewayNames ?? []),
+  };
+}

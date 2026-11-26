@@ -22,8 +22,11 @@ The app is one Node.js server, the React Router build, plus a database. Shopify 
 | `SCOPES` | `read_orders,write_orders,write_app_proxy` |
 | `DATABASE_URL` | See above. |
 | `APP_ENCRYPTION_KEY` | 32 random bytes as hex. **Back it up.** If you lose or change it, every merchant must re-enter their keys. |
-| `CRON_SECRET` | At least 16 random characters. |
+| `CRON_SECRET` | Optional. At least 16 random characters. Only needed to call `/api/cron/poll` from an external cron. |
+| `MULLA_INTERNAL_POLLER` | Optional. `off` disables the built-in poller (see section 4). |
 | `NODE_ENV` | `production` |
+
+In production the server checks these on startup and refuses to start if one is missing or malformed, with a message naming the variable.
 
 ## 3. Server
 
@@ -34,23 +37,19 @@ Build from this folder with `docker build -t mulla-shopify .` and expose port 30
 - `@mulla/nodejs` installs from the committed `vendor/` tarball, so nothing outside this folder is needed.
 - `.dockerignore` keeps `.env` and local SQLite files out of the image. Pass configuration as environment variables at runtime.
 
-## 4. Fallback poller (cron)
+## 4. Fallback poller
 
-Webhooks normally mark orders paid within seconds. The poller catches anything missed, such as an endpoint that was down or a key whose webhook points elsewhere. Call it every minute:
+Webhooks normally mark orders paid within seconds. The poller catches anything missed, such as an endpoint that was down or a key whose webhook points elsewhere.
+
+**One server instance (the usual setup):** nothing to do. The server runs the poller every minute by itself.
+
+**Several instances:** running it on each is safe (every update is idempotent) but wasteful. Set `MULLA_INTERNAL_POLLER=off` and `CRON_SECRET` on all instances, then call this every minute from one cron job:
 
 ```bash
 curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/cron/poll
 ```
 
-Options:
-
-- Fly.io: a scheduled machine
-- Render: a Cron Job
-- GitHub Actions: `schedule` (every 5 minutes at best)
-- cron-job.org
-- any server's crontab
-
-It returns `{checked, updated, synced, errors}`. Each call handles at most 50 due payments.
+It returns `{checked, updated, synced, errors}`. Each run handles at most 50 due payments.
 
 ## 5. Shopify config and extension
 
@@ -69,5 +68,6 @@ After the first deploy, open the app on a store and check:
 
 ## 6. Monitoring
 
+- `GET /healthz` returns `{"ok":true}` when the server is up and the database answers, and 503 otherwise. Point your host's health check or uptime monitor at it.
 - Errors are logged with the `[mulla]` prefix. Mulla keys never appear in logs: the SDK redacts them.
 - In the database, `MullaPayment.syncError` shows orders the app couldn't update in Shopify. The admin's **Payments** page shows these rows as "order not updated". The poller retries them with backoff, up to 20 times.

@@ -6,7 +6,7 @@
 
 <!-- x-release-please-end -->
 
-A public Shopify app that lets stores in Rwanda take **MTN Mobile Money** and **Airtel Money** payments through [Mulla](https://mulla.app).
+**Mulla Payment** is a public Shopify app that lets stores in Rwanda take payments through [Mulla](https://mulla.app): **MTN Mobile Money** and **Airtel Money** today, more Mulla payment methods as they launch.
 
 It is built on Shopify's React Router app template (Polaris, Prisma, Shopify CLI) and the official `@mulla/nodejs` SDK (a packed copy is in `vendor/`; see [About the Mulla SDK dependency](#about-the-mulla-sdk-dependency)).
 
@@ -15,9 +15,9 @@ It is built on Shopify's React Router app template (Polaris, Prisma, Shopify CLI
 Shopify only shows third-party gateways inside checkout for approved **Payments Partners**. Until Mulla is approved, this app (Phase 1) works with no approval at all:
 
 ```text
-Customer places an order with the manual method "Mobile Money (MTN / Airtel)"
+Customer places an order with the manual method "Mulla Payment" (any name containing "Mulla")
   → order status: Payment pending
-Thank-you page / Order status page → "Pay with Mobile Money" block (checkout UI extension)
+Thank-you page / Order status page → "Pay with Mulla" block (checkout UI extension)
   → https://<store>/apps/mulla/pay/<order>?c=<confirmation number>   (app proxy, signed by Shopify)
 App loads the order through the Admin API, checks it, creates a Mulla checkout session
   → customer picks MTN or Airtel, enters their number and approves on their phone
@@ -76,9 +76,9 @@ shopify app config link           # pick or create the app in your Partner accou
 shopify app dev                   # tunnels, installs on your dev store, builds the extension
 ```
 
-In the app, open **Settings** and paste a test key. The app checks the key and registers its webhook with Mulla automatically. Then follow the onboarding checklist on the app's home page, which is the same as [docs/merchant-setup.md](docs/merchant-setup.md).
+In the app, open **Settings** and paste a test key with the CHARGES and WEBHOOKS scopes. The app checks the key and registers its webhook with Mulla automatically. Then follow the setup checklist on the app's home page: each step checks itself. The same steps for merchants are in [docs/merchant-setup.md](docs/merchant-setup.md).
 
-The poller does not run by itself. During development, trigger it by hand:
+The server checks pending payments every minute by itself, so payments settle even without a webhook. To run a check right away:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<your-tunnel>/api/cron/poll
