@@ -171,7 +171,6 @@ export class FakeAdmin implements AdminGraphql {
       paymentGatewayNames: o.paymentGatewayNames,
       currencyCode: o.currencyCode,
       totalOutstandingSet: { shopMoney: { amount: String(o.outstanding), currencyCode: o.currencyCode } },
-      statusPageUrl: `https://demo.myshopify.com/12345/orders/abc${o.id}/authenticate?key=k`,
       note: o.note,
       tags: o.tags,
       test: false,

@@ -1,9 +1,9 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "3bd1bafd8cd27625a19feea92e8c44f5"
-name = "Mulla Payment"
+client_id = "ca716c41e9c5f3f5b19b5fd4e6ccdf7d"
+name = "Mulla Payments"
+application_url = "https://example.com"
 embedded = true
-application_url = "https://shopify.dev/apps/default-app-home"
 
 [access_scopes]
 # read/write_orders: read the amount due, mark orders paid, add tags and notes.
@@ -54,7 +54,8 @@ api_version = "2026-10"
   compliance_topics = [ "shop/redact" ]
 
 [auth]
-redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
+# The CLI rewrites these during `shopify app dev` (automatically_update_urls_on_dev).
+redirect_urls = [ "https://example.com/api/auth" ]
 
 [build]
 automatically_update_urls_on_dev = true

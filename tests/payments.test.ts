@@ -92,7 +92,10 @@ describe("startPayment", () => {
       reason: "Order #1001",
       metadata: { source: "shopify", shop: "demo.myshopify.com", order_id: "1001", attempt: 1 },
     });
-    expect((mulla.transport.lastBody as { success_url: string }).success_url).toContain("/orders/abc1001/");
+    // Back to the pay link (the order status URL is protected customer data, so it isn't read).
+    const urls = mulla.transport.lastBody as { success_url: string; cancel_url: string };
+    expect(urls.success_url).toMatch(/^https:\/\/demo\.myshopify\.com\/apps\/mulla\/pay\/1001\?c=[^&]+&r=done$/);
+    expect(urls.cancel_url).toMatch(/^https:\/\/demo\.myshopify\.com\/apps\/mulla\/pay\/1001\?c=[^&]+&r=cancel$/);
 
     const row = await db.mullaPayment.findFirstOrThrow();
     expect(row).toMatchObject({ orderId: "1001", chargeId: "chg_1", sessionId: "cs_1", amount: 25000, attempt: 1, mode: "test", status: "PENDING" });

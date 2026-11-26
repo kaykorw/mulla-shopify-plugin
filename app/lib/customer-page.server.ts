@@ -42,12 +42,30 @@ ${head}
   });
 }
 
-export function messagePage(options: { title: string; body: string; backUrl: string | null; status: number }): Response {
-  const back = options.backUrl
-    ? `<a class="button" href="${escapeHtml(options.backUrl)}">Back to your order</a>`
-    : "";
+export interface PageAction {
+  label: string;
+  href: string;
+}
 
-  return page(options.title, `<h1>${escapeHtml(options.title)}</h1><p>${escapeHtml(options.body)}</p>${back}`, options.status);
+export function messagePage(options: {
+  title: string;
+  body: string;
+  action?: PageAction | null;
+  status: number;
+  /** Reloads the page after this many seconds (used while a payment is being confirmed). */
+  refreshSeconds?: number;
+}): Response {
+  const button = options.action
+    ? `<a class="button" href="${escapeHtml(options.action.href)}">${escapeHtml(options.action.label)}</a>`
+    : "";
+  const head = options.refreshSeconds ? `<meta http-equiv="refresh" content="${Math.round(options.refreshSeconds)}">` : "";
+
+  return page(
+    options.title,
+    `<h1>${escapeHtml(options.title)}</h1><p>${escapeHtml(options.body)}</p>${button}`,
+    options.status,
+    head,
+  );
 }
 
 /** Sends the browser to Mulla's hosted checkout (only https URLs are accepted). */
@@ -60,8 +78,8 @@ export function handoffPage(checkoutUrl: string): Response {
   const js = JSON.stringify(url.toString()).replace(/</g, "\\u003c");
 
   return page(
-    "Redirecting to Mobile Money payment",
-    `<h1>Taking you to Mobile Money…</h1><p>If nothing happens, tap the button.</p><a class="button" href="${safe}">Pay with Mobile Money</a><script>location.replace(${js});</script>`,
+    "Redirecting to Mulla",
+    `<h1>Taking you to Mulla…</h1><p>If nothing happens, tap the button.</p><a class="button" href="${safe}">Pay with Mulla</a><script>location.replace(${js});</script>`,
     200,
     `<meta http-equiv="refresh" content="0;url=${safe}">`,
   );

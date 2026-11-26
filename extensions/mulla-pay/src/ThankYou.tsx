@@ -11,7 +11,7 @@ export default function extension() {
 /**
  * Thank-you page. Shows the Pay button when the buyer chose a manual payment method and the order
  * is in RWF. Shopify doesn't tell extensions which manual method was picked, so the app's pay page
- * checks it was the Mobile Money one.
+ * checks it was the Mulla one.
  */
 function ThankYou() {
   const confirmation = shopify.orderConfirmation.value;

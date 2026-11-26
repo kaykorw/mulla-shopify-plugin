@@ -21,9 +21,9 @@ export default function App() {
   return (
     <div className={styles.index}>
       <div className={styles.content}>
-        <h1 className={styles.heading}>Mulla Mobile Money for Shopify</h1>
+        <h1 className={styles.heading}>Mulla Payment for Shopify</h1>
         <p className={styles.text}>
-          Accept MTN Mobile Money and Airtel Money payments from customers in Rwanda.
+          Take payments from customers in Rwanda through Mulla: MTN Mobile Money and Airtel Money today.
         </p>
         {showForm && (
           <Form className={styles.form} method="post" action="/auth/login">
@@ -40,7 +40,7 @@ export default function App() {
         <ul className={styles.list}>
           <li>
             <strong>Pay right after ordering</strong>. Customers tap Pay with
-            Mobile Money on the Thank-you or order page and approve on their phone.
+            Mulla on the Thank-you or order page and approve on their phone.
           </li>
           <li>
             <strong>Orders marked paid automatically</strong>. Tagged and noted

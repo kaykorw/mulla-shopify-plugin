@@ -6,7 +6,7 @@ import { PaymentStatus } from "../lib/payments.server";
 import { authenticate } from "../shopify.server";
 
 /**
- * Stops offering/polling pending Mobile Money payments for a cancelled order. If the customer
+ * Stops offering/polling pending Mulla payments for a cancelled order. If the customer
  * approves a prompt anyway, the webhook still records it and flags the order for review.
  */
 export const action = async ({ request }: ActionFunctionArgs) => {

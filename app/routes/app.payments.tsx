@@ -51,7 +51,7 @@ export default function Payments() {
   const { payments } = useLoaderData<typeof loader>();
 
   return (
-    <s-page heading="Mobile Money payments">
+    <s-page heading="Mulla payments">
       <s-section padding="none">
         {payments.length === 0 ? (
           <s-box padding="base">

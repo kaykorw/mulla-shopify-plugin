@@ -62,8 +62,26 @@ function nowOf(deps: Clock): Date {
   return deps.now ? deps.now() : new Date();
 }
 
+/** Name suggested to merchants for the manual payment method. Any name containing "Mulla" works. */
+export const DEFAULT_GATEWAY_NAME = "Mulla Payment";
+
 export function normalizeGatewayName(name: string): string {
   return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Whether an order was placed with the shop's Mulla payment method: any manual method whose name
+ * contains "Mulla" ("Mulla Payment", "Pay with Mulla"…), or the custom name set in the app's
+ * Settings. Matching ignores case and extra spaces, so a typo in setup can't block payments.
+ */
+export function isMullaGateway(gatewayNames: string[], customName?: string | null): boolean {
+  const custom = customName ? normalizeGatewayName(customName) : "";
+
+  return gatewayNames.some((name) => {
+    const normalized = normalizeGatewayName(name);
+
+    return normalized.includes("mulla") || (custom !== "" && normalized === custom);
+  });
 }
 
 /** Whole RWF the customer still owes; RWF has no minor unit. */
@@ -88,8 +106,7 @@ export function checkOrderPayable(
   const financial = order.displayFinancialStatus ?? "";
   if (PAID_FINANCIAL_STATUSES.has(financial)) return "already_paid";
   if (!PAYABLE_FINANCIAL_STATUSES.has(financial)) return "not_payable";
-  const wanted = normalizeGatewayName(options.gatewayName);
-  if (!order.paymentGatewayNames.some((g) => normalizeGatewayName(g) === wanted)) return "wrong_gateway";
+  if (!isMullaGateway(order.paymentGatewayNames, options.gatewayName)) return "wrong_gateway";
   if (order.outstanding.currencyCode !== SUPPORTED_CURRENCY) return "unsupported_currency";
   const amount = amountDue(order);
   if (!Number.isFinite(amount)) return "not_payable";
@@ -97,6 +114,21 @@ export function checkOrderPayable(
   if (amount < MIN_AMOUNT) return "amount_too_small";
 
   return null;
+}
+
+/** Where the app proxy serves pay links (prefix + subpath in shopify.app.toml). */
+export const PAY_PATH = "/apps/mulla/pay";
+export type PayReturn = "done" | "cancel";
+
+/**
+ * The pay link for an order, as a path on the storefront. With `returned`, it's the page Mulla's
+ * checkout sends the customer back to: it shows the outcome instead of starting a new payment.
+ */
+export function payLinkPath(orderId: string, confirmation: string, returned?: PayReturn): string {
+  const params = new URLSearchParams({ c: confirmation });
+  if (returned) params.set("r", returned);
+
+  return `${PAY_PATH}/${encodeURIComponent(orderId)}?${params.toString()}`;
 }
 
 export interface StartPaymentDeps extends Clock {
@@ -140,6 +172,10 @@ export async function startPayment(deps: StartPaymentDeps, shop: Shop, order: Sh
 
   const attempt = (latest?.attempt ?? 0) + 1;
   const mulla = deps.mullaFactory(apiKey, mode);
+  // Back to the pay link, which reports the outcome. (The order status page URL is protected
+  // customer data, so the app doesn't read it.) The myshopify domain redirects to the primary one.
+  const storefront = `https://${shop.domain}`;
+  const confirmation = order.confirmationNumber ?? "";
   const session = await mulla.charges.createCheckout(
     {
       amount,
@@ -147,8 +183,8 @@ export async function startPayment(deps: StartPaymentDeps, shop: Shop, order: Sh
       reason: `Order ${order.name}`,
       application: "Shopify",
       metadata: { source: "shopify", shop: shop.domain, order_id: order.id, order_name: order.name, attempt },
-      successUrl: order.statusPageUrl,
-      cancelUrl: order.statusPageUrl,
+      successUrl: storefront + payLinkPath(order.id, confirmation, "done"),
+      cancelUrl: storefront + payLinkPath(order.id, confirmation, "cancel"),
     },
     // Same order + attempt → same key, so a double click or a retried request can't create two charges.
     { idempotencyKey: uuidFromSeed(`${APP_NAME}:${shop.id}:${order.id}:${attempt}`) },
@@ -256,7 +292,7 @@ function rwf(amount: number): string {
 }
 
 function describePayer(payment: MullaPayment): string {
-  const provider = payment.provider ? (providerLabel(payment.provider as Provider) ?? payment.provider) : "Mobile Money";
+  const provider = payment.provider ? (providerLabel(payment.provider as Provider) ?? payment.provider) : "Mulla";
 
   return payment.payer ? `${provider} ${payment.payer}` : provider;
 }

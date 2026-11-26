@@ -78,6 +78,26 @@ export async function pollDuePayments(deps: PollDeps, limit = 50): Promise<PollS
   return summary;
 }
 
+/**
+ * Checks one payment right away, for a customer back from Mulla's checkout and waiting on the
+ * result page. Same steps as the poller; a failure is left to the poller's normal retries.
+ */
+export async function refreshPayment(
+  deps: Omit<PollDeps, "adminFor">,
+  row: MullaPayment & { shop: Shop },
+  admin: AdminGraphql,
+): Promise<MullaPayment> {
+  const now = deps.now ? deps.now() : new Date();
+  const adminFor = async () => admin;
+  try {
+    await pollOne({ ...deps, adminFor }, now, row, adminFor);
+  } catch (error) {
+    await scheduleRetry(deps.db, row, now, error);
+  }
+
+  return (await deps.db.mullaPayment.findUnique({ where: { id: row.id } })) ?? row;
+}
+
 async function pollOne(
   deps: PollDeps,
   now: Date,

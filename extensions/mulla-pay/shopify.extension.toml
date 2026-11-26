@@ -2,7 +2,7 @@ api_version = "2026-10"
 
 [[extensions]]
 type = "ui_extension"
-name = "Mulla Mobile Money"
+name = "Mulla Payment"
 handle = "mulla-pay"
 uid = "3a01d980-f887-be42-9f72-579637d794708b8aa970"
 

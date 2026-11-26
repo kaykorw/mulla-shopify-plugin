@@ -8,6 +8,7 @@ import { decrypt, encrypt, parseEncryptionKey, safeEqual } from "../app/lib/cryp
 import { escapeHtml, handoffPage, messagePage } from "../app/lib/customer-page.server";
 import { keyMatchesMode, maskKey } from "../app/lib/mulla.server";
 import { numericOrderId } from "../app/lib/orders.server";
+import { payLinkPath } from "../app/lib/payments.server";
 
 const vector = JSON.parse(readFileSync(new URL("./fixtures/webhooks/charge_success.json", import.meta.url), "utf8"));
 
@@ -93,9 +94,20 @@ describe("helpers", () => {
 describe("customer pages", () => {
   it("escapes everything it prints", async () => {
     expect(escapeHtml(`<a href="x">'&`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
-    const html = await messagePage({ title: "<b>", body: "x", backUrl: 'https://s/"onload', status: 404 }).text();
+    const html = await messagePage({ title: "<b>", body: "x", action: { label: "<i>", href: 'https://s/"onload' }, status: 200 }).text();
     expect(html).not.toContain("<b>");
+    expect(html).not.toContain("<i>");
     expect(html).toContain("&quot;onload");
+  });
+
+  it("adds a refresh only when asked", async () => {
+    expect(await messagePage({ title: "t", body: "b", status: 200, refreshSeconds: 10 }).text()).toContain('content="10"');
+    expect(await messagePage({ title: "t", body: "b", status: 200 }).text()).not.toContain('http-equiv="refresh"');
+  });
+
+  it("builds pay links on the storefront path, with the return marker", () => {
+    expect(payLinkPath("1001", "ABC 1")).toBe("/apps/mulla/pay/1001?c=ABC+1");
+    expect(payLinkPath("1001", "X&Y", "done")).toBe("/apps/mulla/pay/1001?c=X%26Y&r=done");
   });
 
   it("hands off only to https checkout URLs", async () => {

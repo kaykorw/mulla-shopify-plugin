@@ -1,6 +1,8 @@
 /**
  * The few Admin GraphQL calls the app makes on orders. Only order fields are read: no customer
  * fields, so the app needs protected customer data level 1 only (see docs/app-store.md).
+ * Not `statusPageUrl` either: Shopify treats it as level 2 data (the page shows the customer's
+ * details) and denies it without that approval.
  */
 
 /** What `admin.graphql` from @shopify/shopify-app-react-router looks like; tests pass a fake. */
@@ -20,7 +22,6 @@ export interface ShopifyOrder {
   paymentGatewayNames: string[];
   currencyCode: string;
   outstanding: { amount: number; currencyCode: string };
-  statusPageUrl: string;
   note: string | null;
   tags: string[];
   test: boolean;
@@ -56,7 +57,6 @@ const ORDER_QUERY = `#graphql
       paymentGatewayNames
       currencyCode
       totalOutstandingSet { shopMoney { amount currencyCode } }
-      statusPageUrl
       note
       tags
       test
@@ -118,7 +118,6 @@ interface RawOrder {
   paymentGatewayNames: string[];
   currencyCode: string;
   totalOutstandingSet: { shopMoney: { amount: string; currencyCode: string } };
-  statusPageUrl: string;
   note: string | null;
   tags: string[];
   test: boolean;
@@ -142,7 +141,6 @@ export async function fetchOrder(admin: AdminGraphql, id: string): Promise<Shopi
       amount: Number(o.totalOutstandingSet.shopMoney.amount),
       currencyCode: o.totalOutstandingSet.shopMoney.currencyCode,
     },
-    statusPageUrl: o.statusPageUrl,
     note: o.note,
     tags: o.tags ?? [],
     test: o.test,

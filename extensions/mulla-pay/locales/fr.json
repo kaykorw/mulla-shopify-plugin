@@ -1,7 +1,7 @@
 {
-  "heading": "Payer par Mobile Money",
-  "body": "Votre commande est passée. Payez {{amount}} avec MTN Mobile Money ou Airtel Money pour la finaliser.",
-  "body_order_status": "Cette commande attend son paiement. Payez {{amount}} avec MTN Mobile Money ou Airtel Money.",
+  "heading": "Payer avec Mulla",
+  "body": "Votre commande est passée. Payez {{amount}} avec Mulla pour la finaliser.",
+  "body_order_status": "Cette commande attend son paiement. Payez {{amount}} avec Mulla.",
   "button": "Payer {{amount}}",
-  "hint": "Vous saisirez votre numéro de téléphone puis confirmerez le paiement sur votre téléphone."
+  "hint": "Sur la page suivante, choisissez MTN Mobile Money ou Airtel Money et confirmez le paiement sur votre téléphone."
 }

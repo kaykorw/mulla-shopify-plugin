@@ -3,6 +3,7 @@ import type { PrismaClient, Shop } from "@prisma/client";
 
 import { encrypt } from "./crypto.server";
 import { apiKeyFor, keyMatchesMode, maskKey, webhookSecretFor, type Mode, type MullaClientFactory } from "./mulla.server";
+import { DEFAULT_GATEWAY_NAME } from "./payments.server";
 
 export interface ShopDeps {
   db: PrismaClient;
@@ -13,7 +14,8 @@ export interface ShopDeps {
 export async function ensureShop(db: PrismaClient, domain: string): Promise<Shop> {
   return db.shop.upsert({
     where: { domain },
-    create: { domain },
+    // The column's database default is the old name; new shops get the current suggestion.
+    create: { domain, gatewayName: DEFAULT_GATEWAY_NAME },
     update: {},
   });
 }
@@ -57,19 +59,31 @@ export function settingsView(shop: Shop): ShopSettingsView {
 
 export class SettingsError extends Error {}
 
+/** Scopes the app's key needs, as named in the Mulla dashboard. */
+export const REQUIRED_KEY_SCOPES = ["CHARGES", "WEBHOOKS"] as const;
+
+export const KEY_SCOPE_MESSAGE =
+  "This key can't take payments: it's missing the CHARGES scope. In the Mulla dashboard, create a key with the CHARGES and WEBHOOKS scopes, with no IP restriction, and paste it here.";
+
 /** Checks a key against Mulla (one cheap read) and stores it encrypted. */
 export async function saveApiKey(deps: ShopDeps, shop: Shop, mode: Mode, apiKey: string): Promise<Shop> {
   const key = apiKey.trim();
   if (!keyMatchesMode(key, mode)) {
     throw new SettingsError(
-      mode === "live" ? "Live keys start with sk_live_." : "Test keys start with sk_test_. Find them in the Mulla dashboard under Developers.",
+      key.startsWith("pk_")
+        ? "That's a public key (pk_…). Paste the secret key (sk_…) shown next to it when the key was created."
+        : mode === "live"
+          ? "Live keys start with sk_live_. Paste test keys (sk_test_…) in the Test key section."
+          : "Test keys start with sk_test_. Paste live keys (sk_live_…) in the Live key section.",
     );
   }
   try {
     await deps.mullaFactory(key, mode).charges.list({ limit: 1 });
   } catch (error) {
-    if (error instanceof AuthenticationError) throw new SettingsError("Mulla rejected this key. Check you copied all of it.");
-    if (error instanceof PermissionError) throw new SettingsError("This key is not allowed to read charges. Use a secret key with full access.");
+    if (error instanceof AuthenticationError) {
+      throw new SettingsError("Mulla rejected this key. Check you copied all of it, and that it isn't revoked or expired.");
+    }
+    if (error instanceof PermissionError) throw new SettingsError(KEY_SCOPE_MESSAGE);
     throw error;
   }
 
