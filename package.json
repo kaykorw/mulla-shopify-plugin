@@ -84,7 +84,7 @@
       "qs": "^6.16.0"
     }
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Mulla Payment for Shopify: customers in Rwanda pay with MTN Mobile Money or Airtel Money through Mulla",
   "license": "MIT",
   "allowScripts": {
