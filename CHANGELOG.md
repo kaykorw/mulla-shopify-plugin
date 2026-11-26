@@ -17,6 +17,13 @@
 - The app no longer reads the order status page URL, which Shopify treats as protected customer data (level 2). Level 1 access is enough.
 - Customer pages are always sent with status 200, so the app proxy shows the app's message instead of Shopify's generic error page.
 
+## [0.3.0](https://github.com/kaykorw/mulla-shopify-plugin/compare/v0.2.0...v0.3.0) (2026-11-26)
+
+
+### Features
+
+* Update README for clarity and improved structure ([e021ded](https://github.com/kaykorw/mulla-shopify-plugin/commit/e021ded2c2399e377c536089ad2329f47e0600b3))
+
 ## [0.2.0](https://github.com/kaykorw/mulla-shopify-plugin/compare/v0.1.0...v0.2.0) (2026-11-26)
 
 

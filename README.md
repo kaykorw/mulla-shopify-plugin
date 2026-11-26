@@ -2,7 +2,7 @@
 
 <!-- x-release-please-start-version -->
 
-> This guide applies to `mulla-shopify` **0.2.0**, Shopify API **2026-10** and the Mulla API **v1**.
+> This guide applies to `mulla-shopify` **0.3.0**, Shopify API **2026-10** and the Mulla API **v1**.
 
 <!-- x-release-please-end -->
 
